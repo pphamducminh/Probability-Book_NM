@@ -1,0 +1,13 @@
+{
+  "name": "Phạm Đức Minh",
+  "authorOrder": 2,
+  "portrait": "portraits/pham-duc-minh.webp",
+  "vi": {
+    "role": "Tác giả thứ hai · Kiểm chứng bằng lập trình và mô phỏng đường đi",
+    "bio": "Phạm Đức Minh là tác giả thứ hai của cuốn sách, cựu học sinh chuyên Tin tại Trường THPT chuyên Võ Nguyên Giáp. Minh hiện theo học chương trình Cử nhân Tài năng ngành Khoa học máy tính, chuyên ngành Trí tuệ nhân tạo, tại Trường Đại học Công nghệ Thông tin, ĐHQG-HCM. Minh có kinh nghiệm lập trình thi đấu, ra đề thuật toán và xây dựng bộ kiểm thử cho kỳ thi Masktech Open 2026. Khi biên soạn sách, Minh viết chương trình C++ để liệt kê các đường đi hợp lệ và kiểm chứng kết quả đếm trong lời giải. Minh dùng Python để tạo ảnh tĩnh theo từng bước và xây dựng hình động SVG mô phỏng toàn bộ đường đi. Minh cũng tham gia đọc bản thảo, mô hình hóa và hệ thống hóa các dạng bài."
+  },
+  "en": {
+    "role": "Second author · Computational verification and path simulation",
+    "bio": "Phạm Đức Minh is the book’s second author and a graduate of the specialized informatics class at Trường THPT chuyên Võ Nguyên Giáp. Minh is now studying computer science in the honors program at the University of Information Technology, Viet Nam National University Ho Chi Minh City, specializing in artificial intelligence. Minh has experience in competitive programming and designed algorithmic problems and test cases for Masktech Open 2026. For the book, Minh wrote C++ programs to enumerate valid paths and verify the counts used in the solutions. Minh used Python to generate step-by-step illustrations and created animated SVGs of complete paths. Minh also reviewed the manuscript and helped model and classify the problems."
+  }
+}

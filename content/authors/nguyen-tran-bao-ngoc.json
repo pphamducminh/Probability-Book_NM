@@ -1,0 +1,13 @@
+{
+  "name": "Nguyễn Trần Bảo Ngọc",
+  "authorOrder": 3,
+  "portrait": "portraits/nguyen-tran-bao-ngoc.webp",
+  "vi": {
+    "role": "Đồng tác giả · Góp ý lời giải và cách diễn đạt",
+    "bio": "Nguyễn Trần Bảo Ngọc là học sinh Trường THCS số 1 Nam Lý, tỉnh Quảng Bình. Bảo Ngọc tham gia viết sách, đọc các lời giải và góp ý cách trình bày. Bảo Ngọc cùng Khánh Thy đề xuất ý tưởng giúp học sinh THCS dễ hình dung các tình huống di chuyển trong bài toán."
+  },
+  "en": {
+    "role": "Co-author · Solution review and exposition",
+    "bio": "Nguyễn Trần Bảo Ngọc is a student at Nam Lý No. 1 Lower Secondary School in Quảng Bình Province. Bảo Ngọc contributed to the manuscript, read the solutions, and gave feedback on their presentation. Together with Khánh Thy, Bảo Ngọc suggested ways to help lower secondary students picture the movements described in the problems."
+  }
+}

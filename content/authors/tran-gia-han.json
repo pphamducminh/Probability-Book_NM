@@ -1,0 +1,13 @@
+{
+  "name": "Trần Gia Hân",
+  "authorOrder": 6,
+  "portrait": null,
+  "vi": {
+    "role": "Đồng tác giả · Phát triển Dạng 7 và kiểm tra lời giải",
+    "bio": "Trần Gia Hân là học sinh Trường THCS Bắc Nghĩa. Khi đang học lớp 7, Gia Hân đã giải một bài trong đề thi học sinh giỏi Toán lớp 9 của tỉnh Quảng Trị và đề xuất phát triển Dạng 7 về đường đi trên cạnh lưới ô vuông. Trong hai chương cuối, Gia Hân đề xuất những cách giải ngắn gọn và tham gia kiểm tra, hoàn thiện các bài toán nâng cao."
+  },
+  "en": {
+    "role": "Co-author · Type 7 problems and solution review",
+    "bio": "Trần Gia Hân is a student at Bắc Nghĩa Lower Secondary School. While in Grade 7, Gia Hân solved a problem from Quảng Trị’s provincial Grade 9 mathematics competition and proposed developing the book’s seventh problem type, paths along the edges of a square grid. Gia Hân contributed concise solutions and helped check and refine advanced problems in the final two chapters."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Nguyễn Hoàng Bảo Ngân",
+  "authorOrder": 5,
+  "portrait": "portraits/nguyen-hoang-bao-ngan.webp",
+  "vi": {
+    "role": "Đồng tác giả · Xây dựng bài toán và phân tích lời giải",
+    "bio": "Nguyễn Hoàng Bảo Ngân là học sinh Trường THCS số 1 Nam Lý, tỉnh Quảng Bình. Bảo Ngân tham gia xây dựng hệ thống bài toán đường đi cho cuốn sách. Bảo Ngân phân tích các hướng giải, đọc lại lời giải và góp ý cho nhóm trong quá trình biên soạn."
+  },
+  "en": {
+    "role": "Co-author · Problem development and solution analysis",
+    "bio": "Nguyễn Hoàng Bảo Ngân is a student at Nam Lý No. 1 Lower Secondary School in Quảng Bình Province. Bảo Ngân helped develop and organize the book’s collection of path problems. Bảo Ngân examined possible solution methods, reviewed the written solutions, and gave feedback to the author team."
+  }
+}
