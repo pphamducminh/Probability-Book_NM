@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client'
 import '@fontsource-variable/source-serif-4'
 import '@fontsource-variable/inter'
 import './styles.css'
+import './smoothWheel'
 import App from './App'
 
 createRoot(document.getElementById('root')!).render(<App />)
