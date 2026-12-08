@@ -339,7 +339,36 @@
 .walk-plate__canvas {
   display: block;
   width: 100%;
-  height: 184px;
+  height: 176px;
+  cursor: pointer;
+}
+.walk-plate__tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 7px;
+  border-top: 1px solid rgb(216 205 187 / 65%);
+}
+.walk-plate__tab {
+  min-height: 32px;
+  padding: 4px 2px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid #d2c5b1;
+  border-radius: 3px;
+  font-size: .71rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.walk-plate__tab:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.walk-plate__tab[aria-pressed="true"] {
+  color: #fff9ee;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .walk-plate figcaption { font-size: .8rem; line-height: 1.55; margin-top: .65rem; }
 
@@ -408,9 +437,11 @@
   .book-intro__after { grid-column: auto; }
   .book-margin { position: static; }
   .walk-plate,
-  .book-margin__expand { max-width: 320px; }
+  .book-margin__expand { max-width: 360px; }
+  .book-margin__expand { min-height: 48px; }
   .walk-plate { margin: 1.05rem 0 0; }
-  .walk-plate__canvas { height: 168px; }
+  .walk-plate__canvas { height: 172px; }
+  .walk-plate__tab { min-height: 40px; font-size: .76rem; }
   .authors-quote { max-width: 48ch; margin-top: 1rem; }
 }
 

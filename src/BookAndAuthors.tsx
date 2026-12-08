@@ -10,11 +10,12 @@ const copy = {
     lead: 'Từ bốn ô vuông đến bảy dạng đường đi',
     caption: 'Một sợi chỉ hành trình duy nhất biến hình qua các miền hình học đặc trưng của cuốn sách khi cuộn trang.',
     stages: [
-      { tag: 'Dạng 1 & 2 · Hình vuông 4 đỉnh', stepLabel: 'Chu trình 4 bước' },
-      { tag: 'Dạng 4 · Tam giác đều ABC', stepLabel: 'Đường đi trên 3 cạnh' },
-      { tag: 'Dạng 6 · Tổ ong 7 ô lục giác', stepLabel: 'Tâm & vành 60°' },
-      { tag: 'Dạng 7 · Cạnh lưới & điểm cấm', stepLabel: 'Tránh giao điểm ×' },
+      { short: 'D1–2', tag: 'Dạng 1 & 2 · Hình vuông 4 đỉnh', stepLabel: 'Chu trình 4 bước' },
+      { short: 'D4', tag: 'Dạng 4 · Tam giác đều ABC', stepLabel: 'Đường đi trên 3 cạnh' },
+      { short: 'D6', tag: 'Dạng 6 · Tổ ong 7 ô lục giác', stepLabel: 'Tâm & vành 60°' },
+      { short: 'D7', tag: 'Dạng 7 · Cạnh lưới & điểm cấm', stepLabel: 'Tránh giao điểm ×' },
     ],
+    stageSwitchAria: 'Chọn miền hình học minh họa',
     sections: [
       ['Một câu hỏi sau buổi ôn thi', 'Trong một buổi ôn thi Toán chuyên, nhóm tác giả cùng giải một bài trong đề học sinh giỏi tỉnh Quảng Trị năm 2025. An nhảy giữa bốn ô vuông. Khi bài toán ban đầu đã có lời giải, nhóm thử đổi một chi tiết: nếu An được nhảy thêm một bước, còn bao nhiêu cách để trở về? Từ câu hỏi ấy, thầy và các học sinh lần lượt thay số bước, vị trí xuất phát, ô đích và cả hình dạng của bàn chơi.'],
       ['Đếm từ vị trí đang đứng', 'Trên bàn cờ 3×3, nếu được nhảy sang ô kề ngang, dọc hoặc chéo, An có tám lựa chọn khi đứng ở tâm, năm khi đứng giữa cạnh và ba khi đứng ở góc. Vì vậy, muốn đếm các đường đi ba bước, ta cần biết bước đầu tiên đã đưa An đến đâu. Việc chia trường hợp theo vị trí giúp học sinh THCS tự dựng lời giải bằng phép cộng và phép nhân quen thuộc.'],
@@ -49,11 +50,12 @@ const copy = {
     lead: 'From four squares to seven families of paths',
     caption: 'A single continuous path thread morphs across the book’s signature board geometries as you scroll.',
     stages: [
-      { tag: 'Types 1 & 2 · Four-vertex square', stepLabel: '4-step circuit' },
-      { tag: 'Type 4 · Equilateral triangle', stepLabel: '3-edge walk' },
-      { tag: 'Type 6 · 7-cell honeycomb', stepLabel: 'Center & 60° ring' },
-      { tag: 'Type 7 · Grid edges & obstacle', stepLabel: 'Bypassing vertex ×' },
+      { short: 'T1–2', tag: 'Types 1 & 2 · Four-vertex square', stepLabel: '4-step circuit' },
+      { short: 'T4', tag: 'Type 4 · Equilateral triangle', stepLabel: '3-edge walk' },
+      { short: 'T6', tag: 'Type 6 · 7-cell honeycomb', stepLabel: 'Center & 60° ring' },
+      { short: 'T7', tag: 'Type 7 · Grid edges & obstacle', stepLabel: 'Bypassing vertex ×' },
     ],
+    stageSwitchAria: 'Choose board geometry stage',
     sections: [
       ['A question after class', 'During a training session, the authors worked through a problem from the 2025 Quảng Trị provincial mathematics contest. An jumps between four squares. Once the group had a solution, they changed one detail: if An takes one more step, how many routes lead back to the start? The teacher and students began varying the length of the walk, its starting point, its destination and the shape of the board.'],
       ['Count from where you stand', 'On a 3×3 board, a move to a horizontal, vertical or diagonal neighbour gives An eight choices at the centre, five at the middle of an edge and three at a corner. To count three-step walks, it matters where the first jump lands. Sorting these positions into cases lets secondary school students build an argument using familiar rules of addition and multiplication.'],
@@ -322,18 +324,37 @@ export default function BookAndAuthors({
 }) {
   const text = copy[language]
   const splitRef = useRef<HTMLDivElement>(null)
+  const plateRef = useRef<HTMLElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const manualStageRef = useRef<{ stage: number; scrollAtTap: number } | null>(null)
+  const animProgressRef = useRef(0.08)
+  const triggerSelectRef = useRef<((nextStage: number) => void) | null>(null)
   const [progress, setProgress] = useState(0.08)
+  const [manualStage, setManualStage] = useState<number | null>(null)
 
   useEffect(() => {
     const split = splitRef.current
+    const plate = plateRef.current
     const canvas = canvasRef.current
-    if (!split || !canvas) return
+    if (!split || !plate || !canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let raf = 0
+
+    function computeScrollProgress() {
+      if (window.innerWidth <= 760) {
+        const plateRect = plate!.getBoundingClientRect()
+        const startTop = window.innerHeight * 0.78
+        const endTop = 74
+        return Math.max(0.02, Math.min(1, (startTop - plateRect.top) / Math.max(1, startTop - endTop)))
+      }
+      const rect = split!.getBoundingClientRect()
+      const enterY = window.innerHeight * 0.78
+      const exitSpan = enterY + Math.max(160, rect.height * 0.42)
+      return Math.max(0.04, Math.min(1, (enterY - rect.top) / Math.max(1, exitSpan)))
+    }
 
     function drawStageEdges(
       verts: { x: number; y: number }[],
@@ -365,16 +386,35 @@ export default function BookAndAuthors({
 
     function draw() {
       raf = 0
-      const rect = split!.getBoundingClientRect()
-      const enterY = window.innerHeight * 0.78
-      const exitSpan = enterY + Math.max(160, rect.height * 0.42)
-      const raw = (enterY - rect.top) / Math.max(1, exitSpan)
-      const p = reducedMotion.matches ? 0.68 : Math.max(0.04, Math.min(1, raw))
+      const manual = manualStageRef.current
+      if (manual && Math.abs(window.scrollY - manual.scrollAtTap) > 40) {
+        manualStageRef.current = null
+        setManualStage(null)
+      }
+
+      const activeManual = manualStageRef.current
+      const maxStage = TOPO_STAGES.length - 1
+      const targetP = activeManual
+        ? activeManual.stage / maxStage
+        : reducedMotion.matches
+          ? 0.68
+          : computeScrollProgress()
+
+      if (reducedMotion.matches || !activeManual) {
+        animProgressRef.current = targetP
+      } else {
+        animProgressRef.current += (targetP - animProgressRef.current) * 0.22
+        if (Math.abs(targetP - animProgressRef.current) < 0.003) {
+          animProgressRef.current = targetP
+        }
+      }
+
+      const p = animProgressRef.current
       setProgress(p)
 
       const box = canvas!.getBoundingClientRect()
       const w = Math.max(180, box.width || 228)
-      const h = Math.max(160, box.height || 184)
+      const h = Math.max(150, box.height || 184)
       const dpr = Math.min(2, window.devicePixelRatio || 1)
       if (canvas!.width !== Math.round(w * dpr) || canvas!.height !== Math.round(h * dpr)) {
         canvas!.width = Math.round(w * dpr)
@@ -387,7 +427,6 @@ export default function BookAndAuthors({
       const cy = h * 0.51
       const radius = Math.min(w, h) * 0.4
 
-      const maxStage = TOPO_STAGES.length - 1
       const scaled = Math.max(0, Math.min(maxStage - 0.0001, p * maxStage))
       const stageIdx = Math.floor(scaled)
       const localT = scaled - stageIdx
@@ -411,7 +450,9 @@ export default function BookAndAuthors({
       }))
 
       const totalSteps = threadPts.length - 1
-      const threadProg = Math.max(0.18, Math.min(totalSteps, (0.12 + p * 0.88) * totalSteps))
+      const threadProg = activeManual
+        ? totalSteps
+        : Math.max(0.24, Math.min(totalSteps, (0.16 + p * 0.84) * totalSteps))
       const tFull = Math.min(totalSteps - 1, Math.floor(threadProg))
       const tFrac = Math.min(1, threadProg - tFull)
 
@@ -482,10 +523,20 @@ export default function BookAndAuthors({
       ctx!.beginPath()
       ctx!.arc(headX, headY, 4.6, 0, Math.PI * 2)
       ctx!.stroke()
+
+      if (activeManual && Math.abs(targetP - animProgressRef.current) >= 0.003) {
+        raf = requestAnimationFrame(draw)
+      }
     }
 
     function schedule() {
       if (!raf) raf = requestAnimationFrame(draw)
+    }
+
+    triggerSelectRef.current = (nextStage: number) => {
+      manualStageRef.current = { stage: nextStage, scrollAtTap: window.scrollY }
+      setManualStage(nextStage)
+      schedule()
     }
 
     draw()
@@ -494,13 +545,15 @@ export default function BookAndAuthors({
     reducedMotion.addEventListener('change', schedule)
     return () => {
       cancelAnimationFrame(raf)
+      triggerSelectRef.current = null
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       reducedMotion.removeEventListener('change', schedule)
     }
   }, [])
 
-  const stageIndex = Math.min(text.stages.length - 1, Math.floor(progress * text.stages.length * 0.999))
+  const stageIndex =
+    manualStage ?? Math.min(text.stages.length - 1, Math.round(progress * (text.stages.length - 1)))
   const activeStage = text.stages[stageIndex]
 
   return (
@@ -509,13 +562,32 @@ export default function BookAndAuthors({
         <div ref={splitRef} className="book-intro__split">
           <div className="book-margin">
             <h2 id="book-title" className="section-title">{text.book}</h2>
-            <figure className="walk-plate">
+            <figure ref={plateRef} className="walk-plate">
               <div className="walk-plate__frame">
                 <div className="walk-plate__header">
                   <span className="walk-plate__stage">{activeStage.tag}</span>
                   <span className="walk-plate__step">{activeStage.stepLabel}</span>
                 </div>
-                <canvas ref={canvasRef} className="walk-plate__canvas" aria-hidden="true" />
+                <canvas
+                  ref={canvasRef}
+                  className="walk-plate__canvas"
+                  aria-hidden="true"
+                  onClick={() => triggerSelectRef.current?.((stageIndex + 1) % text.stages.length)}
+                />
+                <div className="walk-plate__tabs" role="group" aria-label={text.stageSwitchAria}>
+                  {text.stages.map((st, idx) => (
+                    <button
+                      key={st.short}
+                      type="button"
+                      className="walk-plate__tab"
+                      aria-label={st.tag}
+                      aria-pressed={stageIndex === idx}
+                      onClick={() => triggerSelectRef.current?.(idx)}
+                    >
+                      {st.short}
+                    </button>
+                  ))}
+                </div>
               </div>
               <figcaption>{text.caption}</figcaption>
             </figure>

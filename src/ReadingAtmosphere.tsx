@@ -213,8 +213,20 @@ export default function ReadingAtmosphere({ library }: { library: boolean }) {
       const rightEdge = w - leftEdge
 
       if (w < 760) {
-        const edgeDist = Math.min(x, w - x) / Math.max(1, w * 0.5)
-        return 0.34 - 0.22 * Math.min(1, edgeDist)
+        // Rich probability aura behind the mobile Hero 3D book stage
+        const normY = y / Math.max(1, h)
+        if (!library && smoothScroll < h * 0.62 && normY > 0.4 && normY < 0.88) {
+          const bookDist = Math.hypot((x - w * 0.5) / (w * 0.48), (normY - 0.63) / 0.24)
+          if (bookDist < 1.15) {
+            return 0.34 + 0.44 * (1 - Math.min(1, bookDist / 1.15))
+          }
+        }
+        const edgePx = Math.min(x, w - x)
+        if (edgePx < 28) {
+          return 0.54 - (edgePx / 28) * 0.28
+        }
+        const edgeDist = edgePx / Math.max(1, w * 0.5)
+        return 0.26 - 0.14 * Math.min(1, edgeDist)
       }
 
       if (x < leftEdge || x > rightEdge) {
@@ -321,20 +333,35 @@ export default function ReadingAtmosphere({ library }: { library: boolean }) {
 
       const attractors: [number, number, number, number][] = reducedMotion.matches
         ? [[w * 0.78, h * 0.36, 6, 220]]
-        : [
-            [
-              w * (library ? 0.86 : 0.77 - sNorm * 0.5 + Math.sin(ambientPhase * 0.45) * 0.03),
-              h * (0.34 + 0.24 * Math.sin(sNorm * Math.PI) + Math.cos(ambientPhase * 0.38) * 0.03),
-              15.5 + Math.min(10, Math.abs(scrollVelocity) * 1.6),
-              245,
-            ],
-            [
-              w * (0.1 + 0.8 * sNorm + Math.cos(ambientPhase * 0.32) * 0.025),
-              h * (0.73 - 0.32 * sNorm + Math.sin(ambientPhase * 0.41) * 0.03),
-              12,
-              210,
-            ],
-          ]
+        : w < 760
+          ? [
+              [
+                w * (0.52 + Math.sin(ambientPhase * 0.45) * 0.16),
+                h * (library ? 0.28 : 0.61 - Math.min(0.24, sNorm * 0.3)),
+                13,
+                185,
+              ],
+              [
+                w * (0.14 + 0.72 * sNorm),
+                h * (0.24 + 0.52 * Math.sin(sNorm * Math.PI)),
+                9.5,
+                155,
+              ],
+            ]
+          : [
+              [
+                w * (library ? 0.86 : 0.77 - sNorm * 0.5 + Math.sin(ambientPhase * 0.45) * 0.03),
+                h * (0.34 + 0.24 * Math.sin(sNorm * Math.PI) + Math.cos(ambientPhase * 0.38) * 0.03),
+                15.5 + Math.min(10, Math.abs(scrollVelocity) * 1.6),
+                245,
+              ],
+              [
+                w * (0.1 + 0.8 * sNorm + Math.cos(ambientPhase * 0.32) * 0.025),
+                h * (0.73 - 0.32 * sNorm + Math.sin(ambientPhase * 0.41) * 0.03),
+                12,
+                210,
+              ],
+            ]
 
       if (pointerStrength > 0.02 && !reducedMotion.matches) {
         attractors.push([pointerX, pointerY, 16 * pointerStrength, 180])
@@ -602,6 +629,71 @@ export default function ReadingAtmosphere({ library }: { library: boolean }) {
               : `600 ${glyph.size}px ui-monospace, SFMono-Regular, Menlo, monospace`
           ctx!.fillText(glyph.text, 0, 0)
           ctx!.restore()
+        }
+      } else if (!reducedMotion.matches) {
+        // Mobile Ambient Lite: 2 subtle 3D rotating polytopes + outer-gutter probability tokens
+        const wrapH = h + 180
+        const mobilePolys = [
+          { poly: POLYTOPES[1], x: w * 0.81, yBase: 0.58, scale: 25 },
+          { poly: POLYTOPES[0], x: w * 0.16, yBase: 0.84, scale: 22 },
+        ]
+        for (const { poly, x: cx, yBase, scale } of mobilePolys) {
+          const rawY = yBase * wrapH - smoothScroll * poly.depth * 0.32
+          const cy = ((rawY % wrapH) + wrapH) % wrapH - 90
+          const mask = readingMask(cx, cy, w, h)
+          if (mask < 0.34) continue
+
+          const rx = ambientPhase * poly.rotSpeed[0] + smoothScroll * 0.0016
+          const ry = ambientPhase * poly.rotSpeed[1] + smoothScroll * 0.0022
+          const rz = ambientPhase * poly.rotSpeed[2]
+          const projected = poly.vertices.map((v) => project3D(v, rx, ry, rz, scale))
+
+          for (const [u, v] of poly.edges) {
+            const p0 = projected[u]
+            const p1 = projected[v]
+            ctx!.strokeStyle = `rgba(150, 62, 48, ${(0.2 * mask).toFixed(3)})`
+            ctx!.lineWidth = 0.85
+            ctx!.beginPath()
+            ctx!.moveTo(cx + p0.x, cy + p0.y)
+            ctx!.lineTo(cx + p1.x, cy + p1.y)
+            ctx!.stroke()
+          }
+
+          const cycleLen = poly.walkCycle.length - 1
+          const walkT = ((ambientPhase * 0.65 + smoothScroll * 0.004) % cycleLen + cycleLen) % cycleLen
+          const segIdx = Math.floor(walkT)
+          const segFrac = walkT - segIdx
+          const a = projected[poly.walkCycle[segIdx]]
+          const b = projected[poly.walkCycle[segIdx + 1]]
+          const wx = cx + a.x + (b.x - a.x) * segFrac
+          const wy = cy + a.y + (b.y - a.y) * segFrac
+
+          ctx!.fillStyle = `rgba(150, 62, 48, ${(0.68 * mask).toFixed(3)})`
+          ctx!.beginPath()
+          ctx!.arc(wx, wy, 2.1, 0, Math.PI * 2)
+          ctx!.fill()
+        }
+
+        const mobileGlyphs = [
+          { text: 'Ω', x: 7, yBase: 0.22, size: 20, accent: true },
+          { text: '7/27', x: w - 34, yBase: 0.48, size: 10.5, accent: true },
+          { text: '1/3', x: 6, yBase: 0.64, size: 10.5, accent: false },
+          { text: '5/54', x: w - 34, yBase: 0.78, size: 10.5, accent: true },
+          { text: '1/8', x: 6, yBase: 0.91, size: 10.5, accent: false },
+        ]
+        for (const mg of mobileGlyphs) {
+          const rawY = mg.yBase * wrapH - smoothScroll * 0.26
+          const gy = ((rawY % wrapH) + wrapH) % wrapH - 60
+          const mask = readingMask(mg.x + 8, gy, w, h)
+          if (mask < 0.3) continue
+          ctx!.font =
+            mg.size >= 16
+              ? `italic 600 ${mg.size}px "Source Serif 4 Variable", Georgia, serif`
+              : `600 ${mg.size}px ui-monospace, SFMono-Regular, Menlo, monospace`
+          ctx!.fillStyle = mg.accent
+            ? `rgba(150, 62, 48, ${(0.28 * mask).toFixed(3)})`
+            : `rgba(60, 54, 45, ${(0.22 * mask).toFixed(3)})`
+          ctx!.fillText(mg.text, mg.x, gy)
         }
       }
 
@@ -881,8 +973,7 @@ export default function ReadingAtmosphere({ library }: { library: boolean }) {
     }
 
     function handlePointerDown(event: PointerEvent) {
-      const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-      if (reducedMotion.matches || !fineHover || event.pointerType === 'touch') return
+      if (reducedMotion.matches) return
       clickPulses.push({
         x: event.clientX,
         y: event.clientY,

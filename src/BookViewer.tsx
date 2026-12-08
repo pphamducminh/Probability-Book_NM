@@ -464,6 +464,7 @@ export default function BookViewer({
                   {onExpandedChange ? (
                     <button
                       type="button"
+                      className="book-viewer__expand-icon"
                       aria-label={text.expand}
                       title={text.expand}
                       onClick={openStudio}

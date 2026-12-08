@@ -27,12 +27,13 @@ function advance(now: number) {
 
 function onWheel(event: WheelEvent) {
   if (event.defaultPrevented || !event.cancelable || reducedMotion.matches ||
+      document.body.style.overflow === 'hidden' ||
       event.ctrlKey || event.metaKey || event.altKey || event.shiftKey ||
       Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return stop()
 
   for (const element of event.composedPath()) {
     if (!(element instanceof Element) || element === document.body) break
-    if (element.matches('model-viewer, select, input, textarea, [contenteditable="true"]')) return stop()
+    if (element.matches('model-viewer, select, input, textarea, [contenteditable="true"], [role="dialog"]')) return stop()
     if (element.scrollHeight > element.clientHeight && /auto|scroll/.test(getComputedStyle(element).overflowY)) return stop()
   }
 

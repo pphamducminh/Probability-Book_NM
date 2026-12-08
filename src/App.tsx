@@ -189,6 +189,13 @@ export default function App() {
           </button>
         </div>
       </header>
+      {menuOpen ? (
+        <div
+          className="menu-backdrop"
+          aria-hidden="true"
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
 
       {isLibrary ? (
         <main id="main-content" className="container library-page" tabIndex={-1}>

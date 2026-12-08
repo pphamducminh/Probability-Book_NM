@@ -239,6 +239,8 @@ export default function Illustrations({ language }: { language: Language }) {
 
   const codeInput = useRef<HTMLInputElement>(null)
   const playButton = useRef<HTMLButtonElement>(null)
+  const casesFieldset = useRef<HTMLFieldSetElement>(null)
+  const viewerFigure = useRef<HTMLElement>(null)
   const stepCanvas = useRef<HTMLCanvasElement>(null)
   const nextPlaybackId = useRef(0)
   const playStartedAt = useRef(0)
@@ -779,7 +781,7 @@ export default function Illustrations({ language }: { language: Language }) {
                     )}
                   </div>
 
-                  <fieldset className="animation-cases">
+                  <fieldset ref={casesFieldset} className="animation-cases">
                     <legend>{labels.cases}</legend>
                     <div className="animation-cases__buttons">
                       {problem.cases.map((entry) => (
@@ -788,9 +790,24 @@ export default function Illustrations({ language }: { language: Language }) {
                           type="button"
                           key={entry.file}
                           aria-pressed={caseName === entry.case}
-                          onClick={() => {
+                          onClick={(event) => {
                             setCaseName(entry.case)
                             resetViewerState()
+                            const btn = event.currentTarget
+                            requestAnimationFrame(() => {
+                              btn.scrollIntoView({
+                                block: 'nearest',
+                                inline: 'center',
+                                behavior: 'auto',
+                              })
+                              if (window.innerWidth <= 700 && casesFieldset.current && viewerFigure.current) {
+                                const viewerRect = viewerFigure.current.getBoundingClientRect()
+                                const casesRect = casesFieldset.current.getBoundingClientRect()
+                                if (viewerRect.bottom > window.innerHeight - 12 && casesRect.top > 84) {
+                                  window.scrollBy({ top: casesRect.top - 74, behavior: 'auto' })
+                                }
+                              }
+                            })
                           }}
                         >
                           {entry.case}
@@ -804,7 +821,7 @@ export default function Illustrations({ language }: { language: Language }) {
           )}
         </div>
 
-        <figure className="animation-viewer">
+        <figure ref={viewerFigure} className="animation-viewer">
           <figcaption className="animation-viewer__title">
             <h2>{labels.preview}</h2>
             {problem && <span>{problem.code}{selected && ` · ${selected.case}`}</span>}
